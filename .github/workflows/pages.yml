@@ -1,0 +1,77 @@
+﻿name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 防止 build 和 deploy 并发跑
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pandoc + TeX + fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pandoc texlive-xetex texlive-lang-chinese \
+            texlive-fonts-recommended texlive-fonts-extra \
+            python3-pip
+          pip3 install --quiet pyyaml
+
+      - name: Assemble and build
+        run: |
+          python3 scripts/assemble.py
+          mkdir -p site
+          pandoc -s build/assembled.md \
+            -o site/index.html \
+            --from markdown+yaml_metadata_block \
+            --to html5 \
+            --toc --toc-depth=3 \
+            --standalone \
+            --css=assets/style.css \
+            --metadata title="量化交易入门指南 v2" \
+            --metadata lang="zh-CN"
+          cp -r build/ site/downloads/
+          cp -r README.md site/README.md
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

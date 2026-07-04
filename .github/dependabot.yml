@@ -1,0 +1,20 @@
+﻿# Dependabot 配置：每周自动更新 GitHub Actions 版本
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci"
+    # 一次最多开 5 个 PR，避免堆积
+    open-pull-requests-limit: 5
+    # 只更新 patch 和 minor，跳过 major（避免大改）
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

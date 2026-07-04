@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 临时文件
+*.tmp
+*.swp
+*.bak
+
+# 操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.iml
+
+# 构建产物（由 GitHub Actions 生成）
+/build/
+/site/
+*.html
+*.epub
+*.pdf
+!assets/**/*.html
+
+# 统计输出
+/stats.json
+/stats.md
+
+# 数据缓存（开发时本地可能产生）
+/data/cache/
+/data/*.parquet
+/data/*.csv
+!/data/README.md
+
+# 私钥 / 凭证
+.env
+*.key
+*.pem
+secrets.yaml
+config.local.yaml
+
+# Node（如果以后加 JS 工具）
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# 大文件 / 历史
+*.zip
+*.tar.gz
+*.rar
+*.7z
